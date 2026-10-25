@@ -99,6 +99,18 @@
   <button id="backToSigninBtn" style="width:100%; margin-top:8px; font-size:12px; height:32px;">Back to sign in</button>
 </div>
 
+<div id="recoveryScreen" style="display:none;">
+  <h1>Choose a new password</h1>
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    <input type="password" id="recoveryPass1" placeholder="New password" autocomplete="new-password" />
+    <input type="password" id="recoveryPass2" placeholder="Confirm new password" autocomplete="new-password" />
+  </div>
+  <p id="recoveryError" class="err" style="display:none;"></p>
+  <p id="recoveryOk" class="ok" style="display:none;"></p>
+  <button id="saveRecoveryBtn" class="primary" style="width:100%; margin-top:10px;">Save new password</button>
+  <button id="recoveryContinueBtn" class="primary" style="width:100%; margin-top:10px; display:none;">Continue to the app</button>
+</div>
+
 <div id="setupScreen" style="display:none;">
   <h1>Recomp Tracker</h1>
   <p style="font-size:14px; color:var(--text-secondary); margin-bottom:12px;">One-time: paste your Supabase project details (from README).</p>
@@ -387,6 +399,16 @@
 </div>
 
 <h3 style="margin-top:2rem; color:var(--text-secondary);">Account</h3>
+<button id="showChangePasswordBtn" style="width:100%; font-size:12px; height:32px; margin-bottom:8px;">Change password</button>
+<div id="changePasswordPanel" style="display:none; margin-bottom:8px;">
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    <input type="password" id="newPass1" placeholder="New password" autocomplete="new-password" />
+    <input type="password" id="newPass2" placeholder="Confirm new password" autocomplete="new-password" />
+  </div>
+  <p id="changePassError" class="err" style="display:none;"></p>
+  <p id="changePassOk" class="ok" style="display:none;"></p>
+  <button id="saveNewPasswordBtn" class="primary" style="width:100%; margin-top:8px;">Update password</button>
+</div>
 <button id="showDeleteAccountBtn" style="width:100%; font-size:12px; height:32px;">Delete my account</button>
 <div id="deleteConfirmPanel" style="display:none; margin-top:8px;">
   <p style="font-size:12px; color:var(--text-danger); margin:0 0 8px;">This permanently deletes your account and all your data (weight, food, training logs). This cannot be undone. Type DELETE below to confirm.</p>
@@ -643,11 +665,19 @@
     document.getElementById('authSubmitBtn').textContent = 'Create account';
   });
 
-  function showSetup(){ document.getElementById('setupScreen').style.display='block'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='none'; }
-  function showAuth(){ document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='block'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='none'; }
-  function showReset(){ document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='block'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='none'; }
-  function showOnboard(){ document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='block'; document.getElementById('mainApp').style.display='none'; }
-  function showApp(){ document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='block'; }
+  var RESET_REDIRECT_URL = 'https://peterhg87.github.io/fattofitish/';
+  var recoveryMode = false;
+  function hideRecovery(){ document.getElementById('recoveryScreen').style.display='none'; }
+  function showRecovery(){
+    ['setupScreen','authScreen','resetScreen','onboardScreen','mainApp'].forEach(function(id){ document.getElementById(id).style.display='none'; });
+    document.getElementById('recoveryScreen').style.display='block';
+  }
+
+  function showSetup(){ hideRecovery(); document.getElementById('setupScreen').style.display='block'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='none'; }
+  function showAuth(){ hideRecovery(); document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='block'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='none'; }
+  function showReset(){ hideRecovery(); document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='block'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='none'; }
+  function showOnboard(){ hideRecovery(); document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='block'; document.getElementById('mainApp').style.display='none'; }
+  function showApp(){ hideRecovery(); document.getElementById('setupScreen').style.display='none'; document.getElementById('authScreen').style.display='none'; document.getElementById('resetScreen').style.display='none'; document.getElementById('onboardScreen').style.display='none'; document.getElementById('mainApp').style.display='block'; }
 
   document.getElementById('forgotPasswordBtn').addEventListener('click', function(){ showReset(); });
   document.getElementById('backToSigninBtn').addEventListener('click', function(){ showAuth(); });
@@ -656,11 +686,32 @@
     var err = document.getElementById('resetError'), ok = document.getElementById('resetOk');
     err.style.display='none'; ok.style.display='none';
     if (!email) { err.textContent='Enter your email'; err.style.display='block'; return; }
-    var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+    var res = await sb.auth.resetPasswordForEmail(email, { redirectTo: RESET_REDIRECT_URL });
     if (res.error) { err.textContent = res.error.message; err.style.display='block'; return; }
     ok.textContent = 'Check your email for a reset link. If it does not arrive within a few minutes, check your spam folder.';
     ok.style.display='block';
   });
+
+  document.getElementById('saveRecoveryBtn').addEventListener('click', async function(){
+    var p1 = document.getElementById('recoveryPass1').value;
+    var p2 = document.getElementById('recoveryPass2').value;
+    var err = document.getElementById('recoveryError'), ok = document.getElementById('recoveryOk');
+    err.style.display='none'; ok.style.display='none';
+    if (p1.length < 6) { err.textContent='Use at least 6 characters'; err.style.display='block'; return; }
+    if (p1 !== p2) { err.textContent='The two passwords do not match'; err.style.display='block'; return; }
+    var res = await sb.auth.updateUser({ password: p1 });
+    if (res.error) { err.textContent = res.error.message; err.style.display='block'; return; }
+    user = res.data.user;
+    recoveryMode = false;
+    try { history.replaceState(null, '', window.location.pathname); } catch(e) {}
+    document.getElementById('recoveryPass1').value = '';
+    document.getElementById('recoveryPass2').value = '';
+    ok.textContent = 'Password updated. Use your new password next time you sign in.';
+    ok.style.display='block';
+    document.getElementById('saveRecoveryBtn').style.display='none';
+    document.getElementById('recoveryContinueBtn').style.display='block';
+  });
+  document.getElementById('recoveryContinueBtn').addEventListener('click', function(){ afterLogin(); });
 
   document.getElementById('saveSetupBtn').addEventListener('click', function(){
     var url = document.getElementById('supaUrl').value.trim();
@@ -828,6 +879,25 @@
     document.getElementById('targetInput').value = target;
     document.getElementById('goalsPanel').style.display = 'none';
     render();
+  });
+
+  document.getElementById('showChangePasswordBtn').addEventListener('click', function(){
+    var p = document.getElementById('changePasswordPanel');
+    p.style.display = (p.style.display === 'block') ? 'none' : 'block';
+  });
+  document.getElementById('saveNewPasswordBtn').addEventListener('click', async function(){
+    var p1 = document.getElementById('newPass1').value;
+    var p2 = document.getElementById('newPass2').value;
+    var err = document.getElementById('changePassError'), ok = document.getElementById('changePassOk');
+    err.style.display='none'; ok.style.display='none';
+    if (p1.length < 6) { err.textContent='Use at least 6 characters'; err.style.display='block'; return; }
+    if (p1 !== p2) { err.textContent='The two passwords do not match'; err.style.display='block'; return; }
+    var res = await sb.auth.updateUser({ password: p1 });
+    if (res.error) { err.textContent = res.error.message; err.style.display='block'; return; }
+    document.getElementById('newPass1').value = '';
+    document.getElementById('newPass2').value = '';
+    ok.textContent = 'Password updated.';
+    ok.style.display='block';
   });
 
   document.getElementById('showDeleteAccountBtn').addEventListener('click', function(){
@@ -1412,13 +1482,28 @@
   });
 
   function init2(){
-    var savedUrl = localStorage.getItem('recomp:supabase-url');
-    var savedKey = localStorage.getItem('recomp:supabase-key');
-    if (!savedUrl || !savedKey) { showSetup(); return; }
+    // Baked-in for the native app build -- no setup screen needed.
+    var savedUrl = 'https://mmkhyujgenixuvpywsyv.supabase.co';
+    var savedKey = 'sb_publishable_NdLi6uosh7gaVGNgxJYlUw_iDq5R-2z';
+    var linkParams = (window.location.hash || '') + '&' + (window.location.search || '');
+    recoveryMode = /(^|[#&?])type=recovery(&|$)/.test(linkParams);
+    var linkError = /(^|[#&?])error_description=/.test(linkParams);
     sb = window.supabase.createClient(savedUrl, savedKey);
+    sb.auth.onAuthStateChange(function(event){
+      if (event === 'PASSWORD_RECOVERY') { recoveryMode = true; showRecovery(); }
+    });
     sb.auth.getSession().then(function(res){
-      if (res.data.session) { user = res.data.session.user; afterLogin(); }
-      else { showAuth(); }
+      if (recoveryMode && res.data.session) { user = res.data.session.user; showRecovery(); }
+      else if (res.data.session) { user = res.data.session.user; afterLogin(); }
+      else {
+        showAuth();
+        if (linkError) {
+          var e = document.getElementById('authError');
+          e.textContent = 'That reset link has expired or was already used. Tap Forgot password to get a new one.';
+          e.style.display = 'block';
+          try { history.replaceState(null, '', window.location.pathname); } catch(x) {}
+        }
+      }
     });
   }
   init2();
