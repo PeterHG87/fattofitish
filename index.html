@@ -68,6 +68,21 @@
   details.collapsible > summary { background:var(--surface-1); border:1px solid var(--accent); border-radius:var(--radius); padding:10px 14px; }
   details.collapsible > summary svg { transition:transform 0.15s; flex-shrink:0; }
   details.collapsible[open] > summary svg { transform:rotate(180deg); }
+  .exCard { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; }
+  .exCardHead { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:2px; }
+  .exTitle { font-size:16px; font-weight:600; margin:0; }
+  .exSub { font-size:12px; color:var(--text-secondary); margin:0 0 8px; }
+  .exSetRow, .exHeadRow { display:grid; grid-template-columns:22px 48px 66px 1fr; gap:6px; align-items:center; margin-bottom:6px; }
+  .exSetNo { width:22px; height:22px; border-radius:50%; background:var(--surface-1); color:var(--accent); font-size:11px; font-weight:600; display:flex; align-items:center; justify-content:center; }
+  .exHeadRow { font-size:11px; color:var(--text-secondary); margin-bottom:2px; }
+  .exSetRow input { height:36px; padding:0 8px; font-size:14px; min-width:0; width:100%; box-sizing:border-box; }
+  .exNav { display:flex; gap:8px; margin-top:10px; }
+  .exNav button { flex:1; }
+  .exChips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 10px; }
+  .exChip { height:30px; min-width:30px; padding:0 8px; font-size:12px; border-radius:15px; border-color:var(--border); }
+  .exChip.cur { border-color:var(--accent); background:var(--accent); color:#fff; }
+  .exChip.done { border-color:var(--good); color:var(--good); }
+  .exChip.cur.done { color:#fff; }
 </style>
 </head>
 <body>
@@ -397,6 +412,96 @@
   <select id="addActivitySelect" style="flex:1;"></select>
   <button id="addActivityBtn" style="width:84px;">+ Add</button>
 </div>
+
+<details id="exercisesDetails" class="collapsible" style="margin-top:1.5rem; margin-bottom:1rem;">
+  <summary style="cursor:pointer; font-size:14px; font-weight:500; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between; gap:6px;"><span>Exercises</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+  <div class="panel" style="margin-top:8px;">
+    <div id="exNotice" style="display:none; border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin-bottom:10px; background:var(--surface);">
+      <p style="font-size:13px; font-weight:600; margin:0 0 4px;">Before you start</p>
+      <p style="font-size:12px; color:var(--text-secondary); margin:0 0 8px; line-height:1.4;">This is a personal checklist and log for exercises you enter yourself. It is not medical advice, and it does not replace your physio or doctor. Only add exercises your own clinician has given you, and follow their guidance.</p>
+      <button id="exNoticeBtn" class="primary" style="width:100%;">I understand</button>
+    </div>
+    <p style="font-size:11px; color:var(--text-secondary); margin:0 0 10px; line-height:1.4;">Not medical advice. Your own checklist and log, built from what you or your physio enter.</p>
+
+    <div class="row" style="margin-bottom:8px;">
+      <select id="exProgSelect" style="flex:1; min-width:0;"></select>
+      <button id="exNewProgBtn" style="width:84px;">+ New</button>
+    </div>
+    <div id="exNewProgPanel" style="display:none; margin-bottom:10px;">
+      <input type="text" id="exNewProgName" placeholder="Programme name, e.g. Chest & Tris" style="width:100%; margin-bottom:8px;" />
+      <div class="row" style="margin-bottom:8px;">
+        <select id="exNewProgMode" style="flex:1; min-width:0;">
+          <option value="check">Daily checklist</option>
+          <option value="weights">Gym log (weights per set)</option>
+        </select>
+        <select id="exNewProgType" style="flex:1; min-width:0;">
+          <option value="normal">Normal training</option>
+          <option value="rehab">Rehab / injured</option>
+        </select>
+      </div>
+      <button id="exCreateProgBtn" class="primary" style="width:100%;">Create programme</button>
+      <p id="exProgError" class="err" style="display:none;">Give the programme a name</p>
+    </div>
+    <p id="exEmpty" style="font-size:13px; color:var(--text-secondary); margin:4px 0 8px;">No programmes yet. Tap + New to make one, or use Import below to load a routine.</p>
+
+    <div id="exBody" style="display:none;">
+      <div id="exWeek" style="display:flex; gap:4px; margin-bottom:10px;"></div>
+      <p id="exDayHeading" style="font-size:13px; font-weight:600; margin:0 0 6px;"></p>
+      <div id="exToday" style="margin-bottom:10px;"></div>
+      <div id="exWeights" style="margin-bottom:10px;"></div>
+
+      <details class="collapsible" style="margin-bottom:8px;">
+        <summary style="cursor:pointer; font-size:13px; font-weight:500; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between; gap:6px;"><span>Add, edit or reorder exercises</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+        <div style="padding-top:8px;">
+          <div id="exAllList" style="margin-bottom:12px;"></div>
+          <p style="font-size:13px; font-weight:600; margin:0 0 4px;">Add a new exercise</p>
+          <p id="exQuickHelp" style="font-size:12px; color:var(--text-secondary); margin:0 0 6px; line-height:1.4;"></p>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" id="exQuickText" placeholder="Say or type an exercise" style="flex:1; min-width:0;" />
+            <button id="exQuickBtn" style="width:84px;">Fill in</button>
+          </div>
+          <div id="exForm" class="panel" style="background:var(--surface); border:1px solid var(--border); margin-bottom:8px;">
+            <p id="exFormHeading" style="font-size:12px; color:var(--text-secondary); margin:0 0 6px;">New exercise</p>
+            <input type="text" id="exName" placeholder="Exercise name" style="width:100%; margin-bottom:8px;" />
+            <div id="exFormCheck">
+              <input type="text" id="exDetail" placeholder="Sets / reps / hold, e.g. 3 x 10 each side" style="width:100%; margin-bottom:8px;" />
+              <div id="exDayChips" style="display:flex; gap:4px; margin-bottom:6px;"></div>
+              <p style="font-size:11px; color:var(--text-secondary); margin:0 0 8px;">No days picked means it shows every day.</p>
+            </div>
+            <div id="exFormWeights" style="display:none;">
+              <input type="text" id="exReps" placeholder="Reps per set, e.g. 10, 8, 8, 6" style="width:100%; margin-bottom:8px;" />
+              <input type="text" id="exKgs" placeholder="Starting kg per set (optional), e.g. 60, 65, 70, 72.5" style="width:100%; margin-bottom:8px;" />
+            </div>
+            <input type="text" id="exNotes" placeholder="Cues / notes (optional)" style="width:100%; margin-bottom:8px;" />
+            <p id="exFormError" class="err" style="display:none;">Add an exercise name</p>
+            <div class="row">
+              <button id="exCancelBtn" style="flex:1;">Cancel</button>
+              <button id="exSaveBtn" class="primary" style="flex:1;">Save exercise</button>
+            </div>
+          </div>
+        </div>
+      </details>
+      <p style="font-size:12px; color:var(--text-secondary); margin:0 0 4px;">Programme name</p>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" id="exRenameInput" maxlength="80" style="flex:1; min-width:0;" aria-label="Programme name" />
+        <button id="exRenameBtn" style="width:84px;">Rename</button>
+      </div>
+      <button id="exDeleteProgBtn" style="width:100%; font-size:12px; height:32px; color:var(--text-danger); border-color:var(--text-danger); margin-bottom:8px;">Delete this programme</button>
+    </div>
+
+    <details class="collapsible" style="margin-top:6px;">
+      <summary style="cursor:pointer; font-size:13px; font-weight:500; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between; gap:6px;"><span>Import programmes</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
+      <div style="padding-top:8px;">
+        <p style="font-size:12px; color:var(--text-secondary); margin:0 0 6px; line-height:1.4;">Load programmes from a .json file, or paste the text. They are added alongside what you already have.</p>
+        <input type="file" id="exImportFile" accept=".json,application/json,text/plain" style="width:100%; height:auto; margin-bottom:8px; font-size:13px;" />
+        <textarea id="exImportText" placeholder="...or paste the programme text here" style="width:100%; height:80px; box-sizing:border-box; margin-bottom:8px; font-family:inherit; font-size:13px; border-radius:var(--radius); border:1px solid var(--border); background:var(--surface); color:var(--text-primary); padding:8px;"></textarea>
+        <button id="exImportBtn" style="width:100%;">Import</button>
+        <p id="exImportMsg" class="ok" style="display:none;"></p>
+        <p id="exImportErr" class="err" style="display:none;"></p>
+      </div>
+    </details>
+  </div>
+</details>
 
 <h3 style="margin-top:2rem; color:var(--text-secondary);">Account</h3>
 <button id="showChangePasswordBtn" style="width:100%; font-size:12px; height:32px; margin-bottom:8px;">Change password</button>
@@ -924,6 +1029,11 @@
     stepsLog = await kvGet('steps-log', {});
     await loadSharedFoods();
     activities = await kvGet('activities', []);
+    exProgrammes = await kvGet('exercise-programmes', []);
+    exLog = await kvGet('exercise-log', {});
+    exWeights = await kvGet('exercise-weights', {});
+    exNoticeAck = !!(await kvGet('exercise-notice-ack', false));
+    exCurrentId = exProgrammes.length ? exProgrammes[0].id : null;
     if (!activities.length) { activities = DEFAULT_ACTIVITIES.slice(); await kvSet('activities', activities); }
     target = profile.cal_target || 2000;
     document.getElementById('targetInput').value = target;
@@ -1245,6 +1355,7 @@
       btn.addEventListener('click', async function(){ var key=btn.getAttribute('data-key'); activities=activities.filter(function(a){return a.key!==key;}); await kvSet('activities', activities); populateActivitySelects(); render(); });
     });
     populateActivitySelects();
+    exRender();
   }
 
   document.getElementById('targetInput').addEventListener('change', async function(e){
@@ -1399,6 +1510,472 @@
     sessionLog.push({date:selectedDate+'T12:00:00.000Z', type:type}); await kvSet('session-log', sessionLog); render();
   });
 
+  // ---------- Exercises ----------
+  var EX_DAY_ORDER = [1,2,3,4,5,6,0];
+  var EX_DAY_SHORT = {0:'Sun',1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat'};
+  var exProgrammes = [], exLog = {}, exWeights = {}, exNoticeAck = false, exCurrentId = null, exEditingId = null, exFormDays = [], exDeleteArmed = false, exWIdx = 0;
+
+  function exEsc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function exId(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function exDow(dateStr){ return new Date(dateStr + 'T12:00:00').getDay(); }
+  function exCurrent(){ return exProgrammes.find(function(p){ return p.id === exCurrentId; }) || null; }
+  function exIsW(p){ return !!p && p.mode === 'weights'; }
+  function exOnDay(ex, dow){ return !ex.days || !ex.days.length || ex.days.indexOf(dow) !== -1; }
+  async function exSaveProgs(){ await kvSet('exercise-programmes', exProgrammes); }
+  async function exSaveLog(){ await kvSet('exercise-log', exLog); }
+  async function exSaveWeights(){ await kvSet('exercise-weights', exWeights); }
+
+  // weights helpers
+  function exLastKg(exId, setIdx, beforeDate){
+    var dates = Object.keys(exWeights).filter(function(d){ return d < beforeDate; }).sort().reverse();
+    for (var i = 0; i < dates.length; i++) {
+      var rec = exWeights[dates[i]][exId];
+      if (rec && rec.sets && rec.sets[setIdx] && rec.sets[setIdx].kg) return rec.sets[setIdx].kg;
+    }
+    return null;
+  }
+  function exHint(ex, i){
+    var last = exLastKg(ex.id, i, selectedDate);
+    if (last) return last;
+    return (ex.sets && ex.sets[i] && ex.sets[i].kg) ? ex.sets[i].kg : '';
+  }
+  function exWRec(exId, date){ return ((exWeights[date] || {})[exId]) || null; }
+  function exWLogged(ex, date){
+    var r = exWRec(ex.id, date);
+    return !!(r && r.sets && r.sets.some(function(s){ return s && s.kg; }));
+  }
+  function exSetCount(ex, rec){ return (rec && rec.n != null) ? rec.n : Math.max((ex.sets || []).length, rec ? rec.sets.length : 0); }
+  function exRepsLabel(r){ return /^\d+$/.test(String(r)) ? r + ' reps' : String(r); }
+
+  // Turns typed or dictated text into form fields. Nothing is saved until the person confirms.
+  function exCutName(t){
+    var name = t.replace(/^(?:please\s+)?(?:add|new exercise|exercise)\s*[:\-]?\s*/i, '');
+    var cut = name.search(/\s+(?:\d|on\b|every\b|daily\b|each\b|weekdays\b|weekends?\b|hold\b|holding\b|for\b|at\b|x\d|(?:mon|tues?|wed(?:s)?|thu(?:rs?)?|fri|sat|sun)(?:day|days)?\b)/i);
+    if (cut > 0) name = name.slice(0, cut);
+    name = name.replace(/[,.\s]+$/,'').trim();
+    return name ? name.charAt(0).toUpperCase() + name.slice(1) : '';
+  }
+  function exParse(text){
+    var t = String(text || '').replace(/\s+/g,' ').trim();
+    var out = { name:'', detail:'', days:[], notes:'' };
+    if (!t) return out;
+    var notes = '';
+    var nm = t.match(/(?:;|\b(?:notes?|cues?)\s*[:\-]?)\s*(.+)$/i);
+    if (nm) { notes = nm[1].trim(); t = t.slice(0, nm.index).trim(); }
+    var lower = t.toLowerCase();
+    var DAYMAP = {mon:1,monday:1,mondays:1,tue:2,tues:2,tuesday:2,tuesdays:2,wed:3,weds:3,wednesday:3,wednesdays:3,thu:4,thur:4,thurs:4,thursday:4,thursdays:4,fri:5,friday:5,fridays:5,sat:6,saturday:6,saturdays:6,sun:0,sunday:0,sundays:0};
+    var days = [];
+    if (/\b(every ?day|daily|each day|all week|7 days a week)\b/.test(lower)) days = [];
+    else if (/\bweekdays\b/.test(lower)) days = [1,2,3,4,5];
+    else if (/\bweekends?\b/.test(lower)) days = [6,0];
+    else {
+      (lower.match(/[a-z]+/g) || []).forEach(function(w){ if (DAYMAP.hasOwnProperty(w) && days.indexOf(DAYMAP[w]) === -1) days.push(DAYMAP[w]); });
+    }
+    var detail = [];
+    var m;
+    if ((m = lower.match(/(\d+)\s*(?:x|\u00d7|sets? of|sets? x)\s*(\d+)/))) detail.push(m[1] + ' \u00d7 ' + m[2]);
+    else if ((m = lower.match(/(\d+)\s*sets?\b.*?(\d+)\s*(?:reps?|repetitions?)/))) detail.push(m[1] + ' \u00d7 ' + m[2]);
+    else if ((m = lower.match(/(\d+)\s*(?:reps?|repetitions?)/))) detail.push(m[1] + ' reps');
+    if ((m = lower.match(/hold(?:ing)?(?:\s+for)?\s*(\d+)\s*(seconds?|secs?|s\b|minutes?|mins?)/)) || (m = lower.match(/(\d+)\s*(seconds?|secs?|minutes?|mins?)\s*holds?/))) {
+      detail.push('hold ' + m[1] + (/^m/.test(m[2]) ? ' min' : ' s'));
+    } else if (!detail.length && (m = lower.match(/(?:for\s*)?(\d+)\s*(seconds?|secs?|minutes?|mins?)/))) {
+      detail.push(m[1] + (/^m/.test(m[2]) ? ' min' : ' s'));
+    }
+    if (/\b(each|per|every) (side|leg|arm)\b|\bboth sides\b/.test(lower)) detail.push('each side');
+    out.name = exCutName(t); out.detail = detail.join(' \u00b7 '); out.days = days; out.notes = notes;
+    return out;
+  }
+  // Gym-log version: "bench press 4 sets of 8 at 60 kg" or "bench press 10, 8, 8, 6 at 60 kg"
+  function exParseW(text){
+    var t = String(text || '').replace(/\s+/g,' ').trim();
+    var out = { name:'', reps:[], kg:'', notes:'' };
+    if (!t) return out;
+    var nm = t.match(/(?:;|\b(?:notes?|cues?)\s*[:\-]?)\s*(.+)$/i);
+    if (nm) { out.notes = nm[1].trim(); t = t.slice(0, nm.index).trim(); }
+    out.name = exCutName(t);
+    var rest = t.slice(out.name ? Math.min(t.length, t.toLowerCase().indexOf(out.name.toLowerCase()) + out.name.length) : 0);
+    var km = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kilos?|kgs)\b/i);
+    if (km) { out.kg = km[1].replace(',', '.'); rest = rest.replace(km[0], ' '); }
+    var sm = rest.match(/(\d+)\s*(?:x|\u00d7|sets? of|sets? x)\s*(\d+)/i);
+    if (sm) { for (var i = 0; i < Math.min(parseInt(sm[1]), 12); i++) out.reps.push(sm[2]); }
+    else { out.reps = (rest.match(/\d+/g) || []).slice(0, 12); }
+    return out;
+  }
+
+  function exRenderDayChips(){
+    var box = document.getElementById('exDayChips'); if (!box) return;
+    box.innerHTML = EX_DAY_ORDER.map(function(d){
+      var on = exFormDays.indexOf(d) !== -1;
+      return '<button type="button" class="exDayChip" data-day="'+d+'" style="flex:1; min-width:0; height:32px; padding:0 2px; font-size:11px;' + (on ? ' background:var(--accent); color:#fff;' : '') + '">'+EX_DAY_SHORT[d]+'</button>';
+    }).join('');
+  }
+  function exSyncFormMode(){
+    var w = exIsW(exCurrent());
+    document.getElementById('exFormCheck').style.display = w ? 'none' : 'block';
+    document.getElementById('exFormWeights').style.display = w ? 'block' : 'none';
+    document.getElementById('exQuickHelp').textContent = w
+      ? 'Type or dictate one exercise, then tap Fill in. On your phone, tap the microphone on the keyboard to speak. Example: "Bench press 4 sets of 8 at 60 kg".'
+      : 'Type or dictate one exercise, then tap Fill in. On your phone, tap the microphone on the keyboard to speak. Example: "Bird dog 3 sets of 10 reps each side on Monday Wednesday Friday".';
+  }
+  function exOpenForm(ex){
+    exEditingId = ex ? ex.id : null;
+    document.getElementById('exFormHeading').textContent = ex ? 'Edit exercise' : 'New exercise';
+    document.getElementById('exName').value = ex ? ex.name : '';
+    document.getElementById('exDetail').value = ex ? (ex.detail || '') : '';
+    document.getElementById('exNotes').value = ex ? (ex.notes || '') : '';
+    document.getElementById('exReps').value = ex && ex.sets ? ex.sets.map(function(s){ return s.reps; }).join(', ') : '';
+    document.getElementById('exKgs').value = ex && ex.sets ? ex.sets.map(function(s){ return s.kg || ''; }).join(', ') : '';
+    exFormDays = ex ? (ex.days || []).slice() : [];
+    document.getElementById('exFormError').style.display = 'none';
+    exRenderDayChips(); exSyncFormMode();
+  }
+
+  function exRenderWeights(){
+    var prog = exCurrent(); var box = document.getElementById('exWeights');
+    var exs = prog.exercises;
+    if (!exs.length) { box.innerHTML = '<p style="font-size:13px; color:var(--text-secondary); margin:0;">No exercises yet. Open "Add, edit or reorder exercises" below.</p>'; return; }
+    if (exWIdx >= exs.length) exWIdx = exs.length - 1;
+    if (exWIdx < 0) exWIdx = 0;
+    var ex = exs[exWIdx];
+    var rec = exWRec(ex.id, selectedDate) || { sets: [] };
+    var tpl = ex.sets || [];
+    var n = exSetCount(ex, rec);
+    var rows = '';
+    for (var i = 0; i < n; i++) {
+      var s = rec.sets[i] || {};
+      rows += '<div class="exSetRow"><span class="exSetNo">'+(i+1)+'</span>' +
+        '<input type="text" inputmode="numeric" class="exRepsIn" data-set="'+i+'" placeholder="'+exEsc(tpl[i] ? tpl[i].reps : 'reps')+'" value="'+exEsc(s.reps || '')+'" aria-label="Set '+(i+1)+' reps done" />' +
+        '<input type="text" inputmode="decimal" class="exKg" data-set="'+i+'" placeholder="'+exEsc(exHint(ex, i) || 'kg')+'" value="'+exEsc(s.kg || '')+'" aria-label="Set '+(i+1)+' weight in kg" />' +
+        '<input type="text" class="exNote" data-set="'+i+'" placeholder="Comment" value="'+exEsc(s.note || '')+'" aria-label="Set '+(i+1)+' comment" /></div>';
+    }
+    if (!n) rows = '<p class="exSub">No sets yet. Tap "+ Add set" to start.</p>';
+    else rows = '<div class="exHeadRow"><span></span><span>Reps</span><span>Kg</span><span>Comment</span></div>' + rows;
+    var chips = exs.map(function(e, i){
+      return '<button class="exChip'+(i===exWIdx?' cur':'')+(exWLogged(e, selectedDate)?' done':'')+'" data-idx="'+i+'" aria-label="Go to '+exEsc(e.name)+'">'+(i+1)+'</button>';
+    }).join('');
+    box.innerHTML =
+      '<div class="exChips">'+chips+'</div>' +
+      '<div class="exCard"><div class="exCardHead"><p class="exTitle">'+exEsc(ex.name)+'</p><span class="exSub" style="margin:0;">'+(exWIdx+1)+' of '+exs.length+'</span></div>' +
+      '<p class="exSub">'+(ex.notes ? exEsc(ex.notes)+' \u00b7 ' : '')+'Grey numbers are your target reps and last weights.</p>' + rows +
+      '<div class="row" style="margin-top:4px;"><button class="exAddSetBtn" style="flex:1; height:32px; font-size:12px;">+ Add set</button><button class="exRemSetBtn" style="flex:1; height:32px; font-size:12px;'+(n===0?' opacity:0.4;" disabled':'"')+'>\u2212 Remove set</button></div>' +
+      '<div class="row" style="margin-top:6px;"><button class="exUseLastBtn" style="flex:1; height:32px; font-size:12px;">Use last weights</button></div>' +
+      '<div class="exNav"><button class="exPrevBtn"'+(exWIdx===0?' disabled style="opacity:0.4;"':'')+'>\u25c0 Previous</button><button class="exNextBtn primary"'+(exWIdx===exs.length-1?' disabled style="opacity:0.4;"':'')+'>Next \u25b6</button></div></div>';
+  }
+
+  function exRender(){
+    var sel = document.getElementById('exProgSelect'); if (!sel) return;
+    document.getElementById('exNotice').style.display = exNoticeAck ? 'none' : 'block';
+    if (exProgrammes.length && !exCurrent()) exCurrentId = exProgrammes[0].id;
+    sel.innerHTML = exProgrammes.map(function(p){
+      return '<option value="'+exEsc(p.id)+'"'+(p.id===exCurrentId?' selected':'')+'>'+exEsc(p.name)+(p.type==='rehab'?' (rehab)':'')+'</option>';
+    }).join('');
+    sel.style.display = exProgrammes.length ? '' : 'none';
+    document.getElementById('exEmpty').style.display = exProgrammes.length ? 'none' : 'block';
+    var prog = exCurrent();
+    document.getElementById('exBody').style.display = prog ? 'block' : 'none';
+    if (!prog) return;
+    var isW = exIsW(prog);
+    exSyncFormMode();
+
+    var dow = exDow(selectedDate);
+    var isToday = selectedDate === todayStr();
+    var dayName = isToday ? 'Today' : selectedDate;
+    var todays = isW ? prog.exercises : prog.exercises.filter(function(e){ return exOnDay(e, dow); });
+    var doneToday = exLog[selectedDate] || [];
+    var nDone = isW ? todays.filter(function(e){ return exWLogged(e, selectedDate); }).length : todays.filter(function(e){ return doneToday.indexOf(e.id) !== -1; }).length;
+    document.getElementById('exDayHeading').textContent = dayName + ' \u00b7 ' + EX_DAY_SHORT[dow] + ' (' + nDone + ' of ' + todays.length + (isW ? ' logged)' : ' done)');
+    document.getElementById('exToday').style.display = isW ? 'none' : 'block';
+    document.getElementById('exWeights').style.display = isW ? 'block' : 'none';
+    if (isW) exRenderWeights();
+    else document.getElementById('exToday').innerHTML = todays.length ? todays.map(function(e){
+      var done = doneToday.indexOf(e.id) !== -1;
+      return '<label class="checkbox-row" style="align-items:flex-start; margin:6px 0;"><input type="checkbox" class="exTick" data-id="'+exEsc(e.id)+'"'+(done?' checked':'')+' style="margin-top:3px;" /><span style="color:var(--text-primary); font-size:14px;'+(done?' text-decoration:line-through; opacity:0.6;':'')+'">'+exEsc(e.name)+(e.detail?' <span style="color:var(--text-secondary); font-size:12px;">\u00b7 '+exEsc(e.detail)+'</span>':'')+(e.notes?'<br><span style="color:var(--text-secondary); font-size:12px;">'+exEsc(e.notes)+'</span>':'')+'</span></label>';
+    }).join('') : '<p style="font-size:13px; color:var(--text-secondary); margin:0;">Nothing scheduled for this day.</p>';
+
+    var week = (typeof weekDates === 'function') ? weekDates() : [];
+    document.getElementById('exWeek').innerHTML = week.map(function(d){
+      var dw = exDow(d);
+      var sched = isW ? prog.exercises : prog.exercises.filter(function(e){ return exOnDay(e, dw); });
+      var ids = exLog[d] || [];
+      var done = isW ? sched.filter(function(e){ return exWLogged(e, d); }).length : sched.filter(function(e){ return ids.indexOf(e.id) !== -1; }).length;
+      var full = sched.length > 0 && done === sched.length;
+      var cell = isW ? (done ? done+'/'+sched.length : '\u2013') : (sched.length ? done+'/'+sched.length : '\u2013');
+      return '<div style="flex:1; min-width:0; text-align:center; font-size:11px; color:var(--text-secondary); border:1px solid '+(d===selectedDate?'var(--accent)':'var(--border)')+'; border-radius:8px; padding:4px 0; background:'+(full?'var(--good)':'var(--surface)')+'; '+(full?'color:#fff;':'')+'"><div>'+EX_DAY_SHORT[dw]+'</div><div style="font-weight:600;">'+cell+'</div></div>';
+    }).join('');
+
+    var last = prog.exercises.length - 1;
+    document.getElementById('exAllList').innerHTML = prog.exercises.length ? prog.exercises.map(function(e, idx){
+      var sub = isW ? ((e.sets && e.sets.length) ? e.sets.map(function(s){ return s.reps; }).join(' \u00b7 ') + ' reps' : 'No sets yet')
+                    : ((e.detail ? e.detail + ' \u00b7 ' : '') + ((e.days && e.days.length) ? EX_DAY_ORDER.filter(function(d){ return e.days.indexOf(d) !== -1; }).map(function(d){ return EX_DAY_SHORT[d]; }).join(' ') : 'Every day'));
+      var bs = 'height:28px; font-size:11px; padding:0 8px;';
+      return '<div class="row-between" style="padding:6px 0; border-top:1px solid var(--border); gap:8px; align-items:flex-start;"><div style="min-width:0; font-size:13px;"><div style="color:var(--text-primary);">'+exEsc(e.name)+'</div><div style="color:var(--text-secondary); font-size:11px;">'+exEsc(sub)+'</div></div><div style="display:flex; gap:4px; flex-shrink:0;">' +
+        '<button class="exUpBtn" data-id="'+exEsc(e.id)+'" aria-label="Move up" style="'+bs+(idx===0?' opacity:0.35;':'')+'"'+(idx===0?' disabled':'')+'>\u25b2</button>' +
+        '<button class="exDownBtn" data-id="'+exEsc(e.id)+'" aria-label="Move down" style="'+bs+(idx===last?' opacity:0.35;':'')+'"'+(idx===last?' disabled':'')+'>\u25bc</button>' +
+        '<button class="exEditBtn" data-id="'+exEsc(e.id)+'" style="'+bs+'">Edit</button>' +
+        '<button class="exDelBtn" data-id="'+exEsc(e.id)+'" style="'+bs+' color:var(--text-danger); border-color:var(--text-danger);">Delete</button></div></div>';
+    }).join('') : '<p style="font-size:12px; color:var(--text-secondary); margin:0;">No exercises in this programme yet.</p>';
+
+    var rn = document.getElementById('exRenameInput');
+    if (document.activeElement !== rn) rn.value = prog.name;
+    var delBtn = document.getElementById('exDeleteProgBtn');
+    delBtn.textContent = exDeleteArmed ? 'Tap again to delete this programme for good' : 'Delete this programme';
+  }
+
+  function exCleanStr(v, max){ return (typeof v === 'string' || typeof v === 'number') ? String(v).slice(0, max || 200) : ''; }
+  function exImport(text){
+    var data = JSON.parse(text);
+    var list = Array.isArray(data) ? data : (data && Array.isArray(data.programmes) ? data.programmes : null);
+    if (!list) throw new Error('No programmes found in that text');
+    var added = [], logs = [];
+    list.forEach(function(p){
+      if (!p || typeof p !== 'object') return;
+      var name = exCleanStr(p.name, 80).trim(); if (!name) return;
+      var prog = { id: exId(), name: name, type: p.type === 'rehab' ? 'rehab' : 'normal', mode: p.mode === 'weights' ? 'weights' : 'check', exercises: [] };
+      (Array.isArray(p.exercises) ? p.exercises : []).forEach(function(e){
+        if (!e || typeof e !== 'object') return;
+        var en = exCleanStr(e.name, 120).trim(); if (!en) return;
+        var ex = { id: exId(), name: en, notes: exCleanStr(e.notes, 300).trim() };
+        if (prog.mode === 'weights') {
+          ex.sets = (Array.isArray(e.sets) ? e.sets : []).slice(0, 20).map(function(s){ return { reps: exCleanStr(s && s.reps, 12).trim(), kg: exCleanStr(s && s.kg, 12).trim() }; });
+        } else {
+          ex.detail = exCleanStr(e.detail, 120).trim();
+          ex.days = (Array.isArray(e.days) ? e.days : []).filter(function(d){ return d === parseInt(d) && d >= 0 && d <= 6; });
+        }
+        prog.exercises.push(ex);
+        if (prog.mode === 'weights' && Array.isArray(e.log)) {
+          e.log.slice(0, 80).forEach(function(l){
+            if (!l || typeof l.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(l.date) || !Array.isArray(l.sets)) return;
+            var sets = l.sets.slice(0, 20).map(function(s){ return { kg: exCleanStr(s && s.kg, 12).trim(), note: exCleanStr(s && s.note, 120).trim() }; });
+            if (sets.some(function(s){ return s.kg || s.note; })) logs.push({ date: l.date, exId: ex.id, sets: sets });
+          });
+        }
+      });
+      added.push(prog);
+    });
+    if (!added.length) throw new Error('No programmes found in that text');
+    return { added: added, logs: logs };
+  }
+
+  (function wireExercises(){
+    var det = document.getElementById('exercisesDetails'); if (!det) return;
+    exRenderDayChips();
+    document.getElementById('exNoticeBtn').addEventListener('click', async function(){ exNoticeAck = true; await kvSet('exercise-notice-ack', true); exRender(); });
+    document.getElementById('exNewProgBtn').addEventListener('click', function(){
+      var p = document.getElementById('exNewProgPanel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('exCreateProgBtn').addEventListener('click', async function(){
+      var name = document.getElementById('exNewProgName').value.trim();
+      var err = document.getElementById('exProgError');
+      if (!name) { err.style.display = 'block'; return; }
+      err.style.display = 'none';
+      var p = { id: exId(), name: name, type: document.getElementById('exNewProgType').value, mode: document.getElementById('exNewProgMode').value, exercises: [] };
+      exProgrammes.push(p); exCurrentId = p.id; exDeleteArmed = false; exWIdx = 0;
+      document.getElementById('exNewProgName').value = '';
+      document.getElementById('exNewProgPanel').style.display = 'none';
+      exOpenForm(null);
+      await exSaveProgs(); exRender();
+    });
+    document.getElementById('exProgSelect').addEventListener('change', function(e){ exCurrentId = e.target.value; exDeleteArmed = false; exWIdx = 0; exOpenForm(null); exRender(); });
+    document.getElementById('exToday').addEventListener('change', async function(e){
+      if (!e.target.classList.contains('exTick')) return;
+      var id = e.target.getAttribute('data-id');
+      var list = (exLog[selectedDate] || []).filter(function(x){ return x !== id; });
+      if (e.target.checked) list.push(id);
+      if (list.length) exLog[selectedDate] = list; else delete exLog[selectedDate];
+      exRender(); await exSaveLog();
+    });
+
+    // gym log: save on change, navigate, add sets
+    var wbox = document.getElementById('exWeights');
+    async function saveSet(el){
+      var prog = exCurrent(); if (!prog) return;
+      var ex = prog.exercises[exWIdx]; if (!ex) return;
+      var i = parseInt(el.getAttribute('data-set'));
+      var day = exWeights[selectedDate] = exWeights[selectedDate] || {};
+      var rec = day[ex.id] = day[ex.id] || { sets: [] };
+      while (rec.sets.length <= i) rec.sets.push({ kg: '', note: '' });
+      rec.sets[i][el.classList.contains('exKg') ? 'kg' : el.classList.contains('exRepsIn') ? 'reps' : 'note'] = el.value.trim();
+      await exSaveWeights();
+    }
+    wbox.addEventListener('change', async function(e){
+      if (!e.target.classList.contains('exKg') && !e.target.classList.contains('exNote') && !e.target.classList.contains('exRepsIn')) return;
+      await saveSet(e.target);
+      // refresh only the progress chips and heading, so typing is not interrupted
+      var prog = exCurrent();
+      var chips = wbox.querySelectorAll('.exChip');
+      prog.exercises.forEach(function(ex, i){ if (chips[i]) chips[i].classList.toggle('done', exWLogged(ex, selectedDate)); });
+      var n = prog.exercises.filter(function(ex){ return exWLogged(ex, selectedDate); }).length;
+      document.getElementById('exDayHeading').textContent = (selectedDate === todayStr() ? 'Today' : selectedDate) + ' \u00b7 ' + EX_DAY_SHORT[exDow(selectedDate)] + ' (' + n + ' of ' + prog.exercises.length + ' logged)';
+    });
+    wbox.addEventListener('click', async function(e){
+      var prog = exCurrent(); if (!prog) return;
+      var chip = e.target.closest('.exChip');
+      if (chip) { exWIdx = parseInt(chip.getAttribute('data-idx')); exRenderWeights(); return; }
+      if (e.target.closest('.exPrevBtn')) { if (exWIdx > 0) { exWIdx--; exRenderWeights(); } return; }
+      if (e.target.closest('.exNextBtn')) { if (exWIdx < prog.exercises.length - 1) { exWIdx++; exRenderWeights(); } return; }
+      var ex = prog.exercises[exWIdx]; if (!ex) return;
+      if (e.target.closest('.exAddSetBtn')) {
+        var day = exWeights[selectedDate] = exWeights[selectedDate] || {};
+        var rec = day[ex.id] = day[ex.id] || { sets: [] };
+        var n = exSetCount(ex, rec) + 1;
+        rec.n = n;
+        while (rec.sets.length < n) rec.sets.push({ kg: '', note: '' });
+        exRender(); await exSaveWeights(); return;
+      }
+      if (e.target.closest('.exRemSetBtn')) {
+        var day3 = exWeights[selectedDate] = exWeights[selectedDate] || {};
+        var rec3 = day3[ex.id] = day3[ex.id] || { sets: [] };
+        var n3 = exSetCount(ex, rec3);
+        if (n3 <= 0) return;
+        rec3.n = n3 - 1;
+        rec3.sets = rec3.sets.slice(0, rec3.n);
+        exRender(); await exSaveWeights(); return;
+      }
+      if (e.target.closest('.exUseLastBtn')) {
+        var day2 = exWeights[selectedDate] = exWeights[selectedDate] || {};
+        var rec2 = day2[ex.id] = day2[ex.id] || { sets: [] };
+        var n2 = exSetCount(ex, rec2);
+        for (var i = 0; i < n2; i++) {
+          if (!rec2.sets[i]) rec2.sets[i] = { kg: '', note: '' };
+          if (!rec2.sets[i].kg) rec2.sets[i].kg = exHint(ex, i);
+        }
+        exRender(); await exSaveWeights();
+      }
+    });
+
+    document.getElementById('exQuickBtn').addEventListener('click', function(){
+      var txt = document.getElementById('exQuickText').value;
+      if (!txt.trim()) return;
+      var prog = exCurrent();
+      exEditingId = null;
+      document.getElementById('exFormHeading').textContent = 'Check this before saving';
+      document.getElementById('exFormError').style.display = 'none';
+      if (exIsW(prog)) {
+        var w = exParseW(txt);
+        document.getElementById('exName').value = w.name;
+        document.getElementById('exReps').value = w.reps.join(', ');
+        document.getElementById('exKgs').value = w.kg ? w.reps.map(function(){ return w.kg; }).join(', ') : '';
+        document.getElementById('exNotes').value = w.notes;
+        document.getElementById('exDetail').value = '';
+        exFormDays = [];
+      } else {
+        var r = exParse(txt);
+        document.getElementById('exName').value = r.name;
+        document.getElementById('exDetail').value = r.detail;
+        document.getElementById('exNotes').value = r.notes;
+        document.getElementById('exReps').value = ''; document.getElementById('exKgs').value = '';
+        exFormDays = r.days.slice();
+      }
+      exRenderDayChips(); exSyncFormMode();
+      document.getElementById('exQuickText').value = '';
+    });
+    document.getElementById('exDayChips').addEventListener('click', function(e){
+      var b = e.target.closest('.exDayChip'); if (!b) return;
+      var d = parseInt(b.getAttribute('data-day'));
+      var i = exFormDays.indexOf(d);
+      if (i === -1) exFormDays.push(d); else exFormDays.splice(i,1);
+      exRenderDayChips();
+    });
+    document.getElementById('exCancelBtn').addEventListener('click', function(){ exOpenForm(null); });
+    document.getElementById('exSaveBtn').addEventListener('click', async function(){
+      var prog = exCurrent(); if (!prog) return;
+      var name = document.getElementById('exName').value.trim();
+      if (!name) { document.getElementById('exFormError').style.display = 'block'; return; }
+      var data = { name: name, notes: document.getElementById('exNotes').value.trim() };
+      if (exIsW(prog)) {
+        var reps = document.getElementById('exReps').value.split(/[,\s]+/).map(function(x){ return x.trim(); }).filter(Boolean).slice(0, 20);
+        var kgs = document.getElementById('exKgs').value.split(',').map(function(x){ return x.trim(); });
+        if (kgs.length === 1 && kgs[0] && reps.length > 1) kgs = reps.map(function(){ return kgs[0]; });
+        data.sets = reps.map(function(r, i){ return { reps: r, kg: kgs[i] || '' }; });
+      } else {
+        data.detail = document.getElementById('exDetail').value.trim();
+        data.days = exFormDays.slice().sort();
+      }
+      if (exEditingId) {
+        var ex = prog.exercises.find(function(x){ return x.id === exEditingId; });
+        if (ex) { for (var k in data) ex[k] = data[k]; }
+      } else {
+        data.id = exId(); prog.exercises.push(data);
+      }
+      exOpenForm(null);
+      await exSaveProgs(); exRender();
+    });
+    document.getElementById('exAllList').addEventListener('click', async function(e){
+      var prog = exCurrent(); if (!prog) return;
+      var edit = e.target.closest('.exEditBtn'), del = e.target.closest('.exDelBtn'), up = e.target.closest('.exUpBtn'), down = e.target.closest('.exDownBtn');
+      if (edit) {
+        var ex = prog.exercises.find(function(x){ return x.id === edit.getAttribute('data-id'); });
+        if (ex) { exOpenForm(ex); document.getElementById('exForm').scrollIntoView({block:'nearest'}); }
+      } else if (del) {
+        var id = del.getAttribute('data-id');
+        prog.exercises = prog.exercises.filter(function(x){ return x.id !== id; });
+        exOpenForm(null);
+        await exSaveProgs(); exRender();
+      } else if (up || down) {
+        var mid = (up || down).getAttribute('data-id');
+        var i = prog.exercises.findIndex(function(x){ return x.id === mid; });
+        var j = up ? i - 1 : i + 1;
+        if (i < 0 || j < 0 || j >= prog.exercises.length) return;
+        var cur = prog.exercises[exWIdx];
+        var tmp = prog.exercises[i]; prog.exercises[i] = prog.exercises[j]; prog.exercises[j] = tmp;
+        if (cur) exWIdx = prog.exercises.indexOf(cur);
+        await exSaveProgs(); exRender();
+      }
+    });
+    document.getElementById('exRenameBtn').addEventListener('click', async function(){
+      var prog = exCurrent(); if (!prog) return;
+      var nm = document.getElementById('exRenameInput').value.trim().slice(0, 80);
+      if (!nm) { document.getElementById('exRenameInput').value = prog.name; return; }
+      prog.name = nm;
+      document.getElementById('exRenameInput').blur();
+      await exSaveProgs(); exRender();
+    });
+    document.getElementById('exDeleteProgBtn').addEventListener('click', async function(){
+      if (!exDeleteArmed) { exDeleteArmed = true; exRender(); return; }
+      exProgrammes = exProgrammes.filter(function(p){ return p.id !== exCurrentId; });
+      exCurrentId = exProgrammes.length ? exProgrammes[0].id : null;
+      exDeleteArmed = false; exWIdx = 0; exOpenForm(null);
+      await exSaveProgs(); exRender();
+    });
+
+    // import
+    function showImport(ok, msg){
+      document.getElementById('exImportMsg').style.display = ok ? 'block' : 'none';
+      document.getElementById('exImportErr').style.display = ok ? 'none' : 'block';
+      document.getElementById(ok ? 'exImportMsg' : 'exImportErr').textContent = msg;
+    }
+    async function doImport(text){
+      try {
+        var res = exImport(text), added = res.added;
+        added.forEach(function(p){ exProgrammes.push(p); });
+        res.logs.forEach(function(l){
+          var day = exWeights[l.date] = exWeights[l.date] || {};
+          if (!day[l.exId]) day[l.exId] = { sets: l.sets };
+        });
+        exCurrentId = added[0].id;
+        exWIdx = 0;
+        await exSaveProgs(); if (res.logs.length) await exSaveWeights();
+        exOpenForm(null); exRender();
+        document.getElementById('exImportText').value = '';
+        showImport(true, 'Imported ' + added.length + ' programme' + (added.length === 1 ? '' : 's') + (res.logs.length ? ' and ' + res.logs.length + ' logged exercise sessions' : '') + (added.length <= 6 ? ': ' + added.map(function(p){ return p.name; }).join(', ') : '.'));
+      } catch(err) {
+        showImport(false, 'Could not import that: ' + (err && err.message ? err.message : 'not valid programme text'));
+      }
+    }
+    document.getElementById('exImportBtn').addEventListener('click', function(){
+      var txt = document.getElementById('exImportText').value.trim();
+      if (!txt) { showImport(false, 'Choose a file or paste the programme text first'); return; }
+      doImport(txt);
+    });
+    document.getElementById('exImportFile').addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){ doImport(String(rd.result || '')); e.target.value = ''; };
+      rd.onerror = function(){ showImport(false, 'Could not read that file'); };
+      rd.readAsText(f);
+    });
+  })();
+
   // ---------- Guided tour ----------
   var TOUR_STEPS = [
     { id: 'tourRetroPanel', title: 'Log for any day this week', desc: 'Pick a date here to log or fix food, weight, steps, or training for up to the past 7 days, not just today.' },
@@ -1409,6 +1986,7 @@
     { id: 'qtyMinusBtn', title: 'Adjust the quantity', desc: 'Tap - or + to move in halves. Or tap the number itself to type an exact amount, like 0.33 or 1.75.' },
     { id: 'stepsHeading', title: 'Track your steps', desc: 'Log steps for the selected day. The chart below shows your last 7 days against the 10k target.' },
     { id: 'trainingHeading', title: 'Training for the week', desc: 'Log a session type here. Bars turn green once you hit that activity target for the week. Tap Add to track a different activity.' },
+    { id: 'exercisesDetails', title: 'Exercises', desc: 'Make your own programmes: a daily checklist (for example rehab) or a gym log with weights and comments per set. Step through exercises, reorder them, and import a routine. You can type or dictate to add one. This is a personal log, not medical advice.' },
     { id: 'toggleGoalsBtn', title: 'Edit goals and units', desc: 'Update your goals here any time, including switching between metric (kg/cm) and imperial (lb/in).' }
   ];
   var tourStep = 0;
