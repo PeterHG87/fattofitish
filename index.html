@@ -83,6 +83,8 @@
   .exChip.cur { border-color:var(--accent); background:var(--accent); color:#fff; }
   .exChip.done { border-color:var(--good); color:var(--good); }
   .exChip.cur.done { color:#fff; }
+  .appTab { height:40px; font-weight:600; border-color:var(--border); }
+  .appTab.active { background:var(--accent); color:#fff; border-color:var(--accent); }
 </style>
 </head>
 <body>
@@ -190,6 +192,11 @@
   </div>
 </div>
 <p id="contextLine" style="font-size:13px; color:var(--text-secondary); margin:0 0 1rem;">&nbsp;</p>
+<div id="appTabs" style="display:flex; gap:6px; margin:0 0 1rem;">
+  <button id="tabTrackerBtn" class="appTab active" style="flex:1;">Tracker</button>
+  <button id="tabExercisesBtn" class="appTab" style="flex:1;">Exercises</button>
+</div>
+<div id="trackerView">
 
 <div id="recapCard" class="panel" style="display:none; margin-bottom:1rem;">
   <div class="row-between" style="margin-bottom:6px;">
@@ -413,9 +420,32 @@
   <button id="addActivityBtn" style="width:84px;">+ Add</button>
 </div>
 
-<details id="exercisesDetails" class="collapsible" style="margin-top:1.5rem; margin-bottom:1rem;">
-  <summary style="cursor:pointer; font-size:14px; font-weight:500; color:var(--text-primary); display:flex; align-items:center; justify-content:space-between; gap:6px;"><span>Exercises</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></summary>
-  <div class="panel" style="margin-top:8px;">
+<h3 style="margin-top:2rem; color:var(--text-secondary);">Account</h3>
+<button id="showChangePasswordBtn" style="width:100%; font-size:12px; height:32px; margin-bottom:8px;">Change password</button>
+<div id="changePasswordPanel" style="display:none; margin-bottom:8px;">
+  <div style="display:flex; flex-direction:column; gap:8px;">
+    <input type="password" id="newPass1" placeholder="New password" autocomplete="new-password" />
+    <input type="password" id="newPass2" placeholder="Confirm new password" autocomplete="new-password" />
+  </div>
+  <p id="changePassError" class="err" style="display:none;"></p>
+  <p id="changePassOk" class="ok" style="display:none;"></p>
+  <button id="saveNewPasswordBtn" class="primary" style="width:100%; margin-top:8px;">Update password</button>
+</div>
+<button id="showDeleteAccountBtn" style="width:100%; font-size:12px; height:32px;">Delete my account</button>
+<div id="deleteConfirmPanel" style="display:none; margin-top:8px;">
+  <p style="font-size:12px; color:var(--text-danger); margin:0 0 8px;">This permanently deletes your account and all your data (weight, food, training logs). This cannot be undone. Type DELETE below to confirm.</p>
+  <input type="text" id="deleteConfirmInput" placeholder="Type DELETE" style="width:100%; margin-bottom:8px;" />
+  <button id="confirmDeleteBtn" style="width:100%; color:var(--text-danger); border-color:var(--text-danger);">Permanently delete my account</button>
+</div>
+</div>
+<div id="exercisesView" style="display:none;">
+<h3 style="margin-top:0;">Exercises</h3>
+<div id="exercisesDetails" class="panel">
+    <div class="row" style="align-items:center; margin-bottom:10px;">
+      <span style="font-size:13px; color:var(--text-secondary); white-space:nowrap;">Logging for</span>
+      <input type="date" id="exLogDate" style="flex:1; min-width:0;" />
+      <button id="exLogTodayBtn" style="height:36px; font-size:12px; padding:0 10px; white-space:nowrap;">Today</button>
+    </div>
     <div id="exNotice" style="display:none; border:1px solid var(--accent); border-radius:10px; padding:10px 12px; margin-bottom:10px; background:var(--surface);">
       <p style="font-size:13px; font-weight:600; margin:0 0 4px;">Before you start</p>
       <p style="font-size:12px; color:var(--text-secondary); margin:0 0 8px; line-height:1.4;">This is a personal checklist and log for exercises you enter or choose yourself. It is not medical advice, and it does not replace your physio or doctor. If you are injured or in rehab, only use exercises your own clinician has given you, and follow their guidance.</p>
@@ -508,26 +538,9 @@
         <p id="exImportErr" class="err" style="display:none;"></p>
       </div>
     </details>
-  </div>
-</details>
+</div>
+</div>
 
-<h3 style="margin-top:2rem; color:var(--text-secondary);">Account</h3>
-<button id="showChangePasswordBtn" style="width:100%; font-size:12px; height:32px; margin-bottom:8px;">Change password</button>
-<div id="changePasswordPanel" style="display:none; margin-bottom:8px;">
-  <div style="display:flex; flex-direction:column; gap:8px;">
-    <input type="password" id="newPass1" placeholder="New password" autocomplete="new-password" />
-    <input type="password" id="newPass2" placeholder="Confirm new password" autocomplete="new-password" />
-  </div>
-  <p id="changePassError" class="err" style="display:none;"></p>
-  <p id="changePassOk" class="ok" style="display:none;"></p>
-  <button id="saveNewPasswordBtn" class="primary" style="width:100%; margin-top:8px;">Update password</button>
-</div>
-<button id="showDeleteAccountBtn" style="width:100%; font-size:12px; height:32px;">Delete my account</button>
-<div id="deleteConfirmPanel" style="display:none; margin-top:8px;">
-  <p style="font-size:12px; color:var(--text-danger); margin:0 0 8px;">This permanently deletes your account and all your data (weight, food, training logs). This cannot be undone. Type DELETE below to confirm.</p>
-  <input type="text" id="deleteConfirmInput" placeholder="Type DELETE" style="width:100%; margin-bottom:8px;" />
-  <button id="confirmDeleteBtn" style="width:100%; color:var(--text-danger); border-color:var(--text-danger);">Permanently delete my account</button>
-</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -1519,7 +1532,7 @@
   });
 
   // ---------- Exercises ----------
-  var EX_LIBRARY = [{"name":"Chest & Tris","mode":"weights","exercises":[{"name":"Bench Press","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Incline Bench","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Decline Bench","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"DB Flys","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"DB Pullover","sets":[{"reps":"8"},{"reps":"8"}]},{"name":"Tricep Bar Extension","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Tricep Dip","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Tricep Dip Bull","sets":[{"reps":"8"},{"reps":"8"},{"reps":"8"}]}]},{"name":"Back & Biceps","mode":"weights","exercises":[{"name":"Romanian Deadlift","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"},{"reps":"4"}]},{"name":"Chin Up","sets":[{"reps":"8"},{"reps":"8"}]},{"name":"One Arm DB Row","sets":[{"reps":"8"},{"reps":"8"},{"reps":"8"}]},{"name":"Seated Row","sets":[{"reps":"8"},{"reps":"8"}]},{"name":"Close Grip Lat Pull","sets":[{"reps":"10"},{"reps":"10"},{"reps":"8"}]},{"name":"Standing Barbell Curl","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Close Grip Preacher Curl","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Incline Dumbbell Curl","sets":[{"reps":"12"},{"reps":"12"}]},{"name":"21s","sets":[{"reps":"7s"},{"reps":"7s"}]},{"name":"Lower Back Extension","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]}]},{"name":"Shoulders & Forearms","mode":"weights","exercises":[{"name":"Machine Shoulder Press","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Reverse Fly","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Seated Dumbbell Press","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Lateral Raise","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Shrugs","sets":[{"reps":"10"},{"reps":"10"}]},{"name":"Upright Row","sets":[{"reps":"10"},{"reps":"10"}]},{"name":"Standing Wrist Curl","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Barbell Wrist Curl","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]}]},{"name":"Legs","mode":"weights","exercises":[{"name":"Single Leg Press","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"},{"reps":"4"}]},{"name":"Single Leg Extension","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Leg Curl","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Seated Calf Raise","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Lower Back Extension","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Hip Abduc","sets":[]},{"name":"Hip Adduc","sets":[]}]},{"name":"Core","mode":"check","exercises":[{"name":"Deadbug","detail":"2 × 20"},{"name":"Side Plank","detail":"2 × 45 s"},{"name":"Oblique Crunch","detail":"2 × 30"},{"name":"Plank","detail":"2 × 60 s"},{"name":"Y","detail":"2 × 30"},{"name":"Crunch","detail":"2 × 30"},{"name":"100s","detail":"2 × 100"},{"name":"Weighted Crunch","detail":"15 reps"}]}];
+  var EX_LIBRARY = [{"name":"Chest & Tris","mode":"weights","exercises":[{"name":"Bench Press","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Incline Bench","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Decline Bench","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"DB Flys","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"DB Pullover","sets":[{"reps":"8"},{"reps":"8"}]},{"name":"Tricep Bar Extension","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Tricep Dip","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Tricep Dip Bull","sets":[{"reps":"8"},{"reps":"8"},{"reps":"8"}]}]},{"name":"Back & Biceps","mode":"weights","exercises":[{"name":"Romanian Deadlift","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"},{"reps":"4"}]},{"name":"Chin Up","sets":[{"reps":"8"},{"reps":"8"}]},{"name":"One Arm DB Row","sets":[{"reps":"8"},{"reps":"8"},{"reps":"8"}]},{"name":"Seated Row","sets":[{"reps":"8"},{"reps":"8"}]},{"name":"Close Grip Lat Pull","sets":[{"reps":"10"},{"reps":"10"},{"reps":"8"}]},{"name":"Standing Barbell Curl","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Close Grip Preacher Curl","sets":[{"reps":"8"},{"reps":"8"},{"reps":"6"}]},{"name":"Incline Dumbbell Curl","sets":[{"reps":"12"},{"reps":"12"}]},{"name":"21s","sets":[{"reps":"7s"},{"reps":"7s"}]},{"name":"Lower Back Extension","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]}]},{"name":"Shoulders & Forearms","mode":"weights","exercises":[{"name":"Machine Shoulder Press","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Reverse Fly","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Seated Dumbbell Press","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Lateral Raise","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Shrugs","sets":[{"reps":"10"},{"reps":"10"}]},{"name":"Upright Row","sets":[{"reps":"10"},{"reps":"10"}]},{"name":"Standing Wrist Curl","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Barbell Wrist Curl","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]}]},{"name":"Legs","mode":"weights","exercises":[{"name":"Single Leg Press","sets":[{"reps":"10"},{"reps":"8"},{"reps":"8"},{"reps":"6"},{"reps":"4"}]},{"name":"Single Leg Extension","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Leg Curl","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Seated Calf Raise","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Lower Back Extension","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Hip Abduc","sets":[]},{"name":"Hip Adduc","sets":[]}]},{"name":"Core","mode":"check","exercises":[{"name":"Deadbug","detail":"2 × 20"},{"name":"Side Plank","detail":"2 × 45 s"},{"name":"Oblique Crunch","detail":"2 × 30"},{"name":"Plank","detail":"2 × 60 s"},{"name":"Y","detail":"2 × 30"},{"name":"Crunch","detail":"2 × 30"},{"name":"100s","detail":"2 × 100"},{"name":"Weighted Crunch","detail":"15 reps"}]},{"name":"Strength programme · Day 1","mode":"weights","exercises":[{"name":"Kettlebell Overhand Grip Swing","sets":[{"reps":"15"},{"reps":"15"},{"reps":"15"},{"reps":"15"}],"notes":"Superset A"},{"name":"Dumbbell Front Squat","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A"},{"name":"Dumbbell Palm Rotational Bent Over Row","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A"},{"name":"Dumbbell Lunge","sets":[{"reps":"8"},{"reps":"8"},{"reps":"8"},{"reps":"8"}],"notes":"Superset A · 8reps per side"},{"name":"Dumbbell Push Press","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}],"notes":"Superset A"},{"name":"Dumbbell Incline Biceps Curl","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Bird Dog","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Elliptical Machine Walk","sets":[{"reps":"30"},{"reps":"30"},{"reps":"30"},{"reps":"30"}],"notes":"30sec max work/45sec rest"}]},{"name":"Strength programme · Day 2","mode":"weights","exercises":[{"name":"Horizontal One Leg Press","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Dumbbell Romanian Deadlift","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"10"}],"notes":"Superset A"},{"name":"Dumbbell Incline Bench Press","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}],"notes":"Superset A"},{"name":"Dumbbell Incline Fly","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"10"}],"notes":"Superset A"},{"name":"Cable Pushdown","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Bent Leg Kickback (kneeling)","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A · 10reps per side"},{"name":"Band Pull Apart","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A"},{"name":"Shoulder Tap","sets":[{"reps":"20"},{"reps":"20"},{"reps":"20"},{"reps":"20"}],"notes":"Superset A"}]},{"name":"Strength programme · Day 3","mode":"weights","exercises":[{"name":"Kettlebell Sumo Deadlift","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A"},{"name":"Dumbbell Arnold Press (90 degree bench)","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A"},{"name":"Dumbbell Standing Lateral Raise","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset B"},{"name":"Hollow Hold","sets":[{"reps":"20"},{"reps":"20"},{"reps":"20"},{"reps":"20"}],"notes":"Superset B · 20sec hold"},{"name":"Dumbbell Step up","sets":[{"reps":"20"},{"reps":"20"},{"reps":"12"},{"reps":"20"}],"notes":"Superset B · 10reps per side"},{"name":"Lever Seated Hip Abduction","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]},{"name":"Cable Seated One Arm Lat Pulldown","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"10reps per side"},{"name":"Walking on Incline Treadmill","sets":[{"reps":"10"}],"notes":"10min steady state"}]},{"name":"Strength programme · Day 4","mode":"weights","exercises":[{"name":"Dumbbell Bench Press","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}],"notes":"Superset A"},{"name":"Dumbbell Split Squat","sets":[{"reps":"8"},{"reps":"8"},{"reps":"8"},{"reps":"8"}],"notes":"Superset A · 8reps per side"},{"name":"Sit (wall)","sets":[{"reps":"30"},{"reps":"30"},{"reps":"30"},{"reps":"30"}],"notes":"Superset A · 30sec hold"},{"name":"Dumbbell One Arm Kickback","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A · 10reps per side"},{"name":"Front Plank with Twist","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}],"notes":"Superset A"},{"name":"Rowing (with rowing machine)","sets":[{"reps":"1"}],"notes":"1500m row"},{"name":"Seated One Leg Curl","sets":[{"reps":"10"},{"reps":"10"},{"reps":"10"},{"reps":"10"}]},{"name":"Cable Standing One Arm Face Pull","sets":[{"reps":"12"},{"reps":"12"},{"reps":"12"},{"reps":"12"}]}]}];
   var EX_DAY_ORDER = [1,2,3,4,5,6,0];
   var EX_DAY_SHORT = {0:'Sun',1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat'};
   var exProgrammes = [], exLog = {}, exWeights = {}, exNoticeAck = false, exCurrentId = null, exEditingId = null, exFormDays = [], exDeleteArmed = false, exWIdx = 0;
@@ -1724,6 +1737,12 @@
         '<button class="exDelBtn" data-id="'+exEsc(e.id)+'" style="'+bs+' color:var(--text-danger); border-color:var(--text-danger);">Delete</button></div></div>';
     }).join('') : '<p style="font-size:12px; color:var(--text-secondary); margin:0;">No exercises in this programme yet.</p>';
 
+    var ld = document.getElementById('exLogDate');
+    if (ld) {
+      var mn = new Date(); mn.setDate(mn.getDate() - 6);
+      ld.max = todayStr(); ld.min = mn.toISOString().slice(0,10);
+      if (document.activeElement !== ld) ld.value = selectedDate;
+    }
     var rn = document.getElementById('exRenameInput');
     if (document.activeElement !== rn) rn.value = prog.name;
     var delBtn = document.getElementById('exDeleteProgBtn');
@@ -1772,9 +1791,38 @@
     }).join('');
   }
 
+  function setAppTab(tab){
+    var tv = document.getElementById('trackerView'), ev = document.getElementById('exercisesView');
+    if (!tv || !ev) return;
+    var isEx = tab === 'exercises';
+    tv.style.display = isEx ? 'none' : 'block';
+    ev.style.display = isEx ? 'block' : 'none';
+    document.getElementById('tabTrackerBtn').classList.toggle('active', !isEx);
+    document.getElementById('tabExercisesBtn').classList.toggle('active', isEx);
+    try { localStorage.setItem('app-tab', isEx ? 'exercises' : 'tracker'); } catch(e){}
+    if (isEx) exRender();
+    window.scrollTo(0, 0);
+  }
+  (function wireTabs(){
+    var tt = document.getElementById('tabTrackerBtn'); if (!tt) return;
+    tt.addEventListener('click', function(){ setAppTab('tracker'); });
+    document.getElementById('tabExercisesBtn').addEventListener('click', function(){ setAppTab('exercises'); });
+    var tour = document.getElementById('showTourBtn');
+    if (tour) tour.addEventListener('click', function(){ setAppTab('tracker'); }, true);
+    var saved = null; try { saved = localStorage.getItem('app-tab'); } catch(e){}
+    if (saved === 'exercises') setAppTab('exercises');
+  })();
+
   (function wireExercises(){
     var det = document.getElementById('exercisesDetails'); if (!det) return;
     exRenderDayChips();
+    function applyDate(v){
+      selectedDate = v;
+      var t = document.getElementById('logDateInput'); if (t) t.value = v;
+      if (typeof render === 'function') render(); else exRender();
+    }
+    document.getElementById('exLogDate').addEventListener('change', function(e){ if (!e.target.value) { e.target.value = selectedDate; return; } applyDate(e.target.value); });
+    document.getElementById('exLogTodayBtn').addEventListener('click', function(){ applyDate(todayStr()); });
     document.getElementById('exNoticeBtn').addEventListener('click', async function(){ exNoticeAck = true; await kvSet('exercise-notice-ack', true); exRender(); });
     document.getElementById('exNewProgBtn').addEventListener('click', function(){
       var p = document.getElementById('exNewProgPanel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';
@@ -2018,7 +2066,7 @@
     { id: 'qtyMinusBtn', title: 'Adjust the quantity', desc: 'Tap - or + to move in halves. Or tap the number itself to type an exact amount, like 0.33 or 1.75.' },
     { id: 'stepsHeading', title: 'Track your steps', desc: 'Log steps for the selected day. The chart below shows your last 7 days against the 10k target.' },
     { id: 'trainingHeading', title: 'Training for the week', desc: 'Log a session type here. Bars turn green once you hit that activity target for the week. Tap Add to track a different activity.' },
-    { id: 'exercisesDetails', title: 'Exercises', desc: 'Make your own programmes: a daily checklist (for example rehab) or a gym log with weights and comments per set. Start from the routine library, step through exercises, reorder them, and import a routine. You can type or dictate to add one. This is a personal log, not medical advice.' },
+    { id: 'tabExercisesBtn', title: 'Exercises tab', desc: 'Tap Exercises here for your own area: programmes, a gym log with weights and comments per set, a routine library, and import. You can type or dictate to add an exercise. This is a personal log, not medical advice.' },
     { id: 'toggleGoalsBtn', title: 'Edit goals and units', desc: 'Update your goals here any time, including switching between metric (kg/cm) and imperial (lb/in).' }
   ];
   var tourStep = 0;
