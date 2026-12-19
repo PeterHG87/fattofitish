@@ -478,6 +478,16 @@
       <div id="exWeek" style="display:flex; gap:4px; margin-bottom:10px;"></div>
       <p id="exDayHeading" style="font-size:13px; font-weight:600; margin:0 0 6px;"></p>
       <div id="exToday" style="margin-bottom:10px;"></div>
+      <div id="exSayBox" style="display:none; margin-bottom:10px;">
+        <p style="font-size:13px; font-weight:600; margin:0 0 2px;">Log a set by voice or typing</p>
+        <p style="font-size:12px; color:var(--text-secondary); margin:0 0 6px; line-height:1.4;">Tap the microphone on your keyboard and say it, for example "set 2, 62 kilos, 8 reps, felt easy". Name an exercise to log a different one. Without a set number it fills the next empty set.</p>
+        <div class="row">
+          <input type="text" id="exSayText" placeholder="set 2, 62 kilos, 8 reps, felt easy" enterkeyhint="done" autocomplete="off" style="flex:1; min-width:0;" />
+          <button id="exSayBtn" class="primary" style="width:84px;">Log</button>
+        </div>
+        <p id="exSayMsg" class="ok" style="display:none;"></p>
+        <p id="exSayErr" class="err" style="display:none;"></p>
+      </div>
       <div id="exWeights" style="margin-bottom:10px;"></div>
 
       <details class="collapsible" style="margin-bottom:8px;">
@@ -1624,6 +1634,87 @@
     return out;
   }
 
+
+  // One-line set logging: "set 2, 62 kilos, 8 reps, felt easy" or "bench press 65 kg 6 reps".
+  var EX_NUMWORDS = {one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12};
+  function exStem(w){ w = String(w).toLowerCase(); return (w.length > 3 && w.charAt(w.length-1) === 's') ? w.slice(0,-1) : w; }
+  function exWords(s){ return String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean); }
+  function exRe(w){ return w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function exFindExercise(text, exercises){
+    var tw = exWords(text).map(exStem);
+    var joined = ' ' + tw.join(' ') + ' ';
+    var best = null, bestN = 0;
+    exercises.forEach(function(e, idx){
+      var nw = exWords(e.name).map(exStem); if (!nw.length) return;
+      var ok = joined.indexOf(' ' + nw.join(' ') + ' ') !== -1;
+      if (!ok) { var sig = nw.filter(function(w){ return w.length > 2; }); ok = sig.length > 0 && sig.every(function(w){ return tw.indexOf(w) !== -1; }); }
+      if (ok && nw.length > bestN) { best = idx; bestN = nw.length; }
+    });
+    return best;
+  }
+  function exParseLog(text, exercises){
+    var t = String(text || '').replace(/\s+/g,' ').trim();
+    var out = { exIdx: null, setNo: null, all: false, kg: '', reps: '', note: '' };
+    if (!t) return out;
+    var idx = exFindExercise(t, exercises);
+    if (idx !== null) {
+      out.exIdx = idx;
+      exWords(exercises[idx].name).forEach(function(w){ t = t.replace(new RegExp('(^|[^a-z0-9])' + exRe(w) + 's?(?![a-z0-9])', 'i'), '$1 '); });
+    }
+    t = t.replace(/\b(set|sets)\s+(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/i, function(m, a, b){ return a + ' ' + EX_NUMWORDS[b.toLowerCase()]; });
+    var am = t.match(/\b(?:all|every|each)\s+sets?\b/i);
+    if (am) { out.all = true; t = t.replace(am[0], ' '); }
+    var sm = t.match(/\bset\s*(?:number\s*|no\.?\s*)?(\d{1,2})\b/i);
+    if (sm) { out.setNo = parseInt(sm[1]); t = t.replace(sm[0], ' '); }
+    var km = t.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|kgs|kilos?|kilograms?)\b/i);
+    if (km) { out.kg = km[1].replace(',', '.'); t = t.replace(km[0], ' '); }
+    else if (/\b(?:body ?weight|bw)\b/i.test(t)) { out.kg = 'BW'; t = t.replace(/\b(?:body ?weight|bw)\b/i, ' '); }
+    var rm = t.match(/(\d+)\s*(?:reps?|repetitions?|times)\b/i) || t.match(/\breps?\s*(?:of|:)?\s*(\d+)\b/i);
+    if (rm) { out.reps = rm[1]; t = t.replace(rm[0], ' '); }
+    t = t.replace(/\b(?:comment|comments|note|notes)\s*[:\-]?/i, ' ');
+    t = t.replace(/[,;.]+/g, ' ').replace(/\b(?:and|at|for|of|with|on|the|a|log|logged|did|done|i|then)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    if (/[a-z]/i.test(t)) out.note = t.charAt(0).toUpperCase() + t.slice(1);
+    return out;
+  }
+  async function exLogSet(text){
+    var prog = exCurrent(); var ok = document.getElementById('exSayMsg'), err = document.getElementById('exSayErr');
+    ok.style.display = 'none'; err.style.display = 'none';
+    if (!prog || !exIsW(prog)) return false;
+    var p = exParseLog(text, prog.exercises);
+    if (!p.kg && !p.reps && !(p.note && (p.setNo || p.all))) { err.textContent = 'I could not find a weight or reps. Try: "set 2, 62 kilos, 8 reps".'; err.style.display = 'block'; return false; }
+    if (p.exIdx !== null) exWIdx = p.exIdx;
+    var ex = prog.exercises[exWIdx]; if (!ex) return false;
+    var day = exWeights[selectedDate] = exWeights[selectedDate] || {};
+    var rec = day[ex.id] = day[ex.id] || { sets: [] };
+    var n = exSetCount(ex, rec);
+    var targets = [];
+    if (p.all) { if (!n) n = (ex.sets || []).length || 1; for (var a = 0; a < n; a++) targets.push(a); }
+    else if (p.setNo) { if (p.setNo > 20) { err.textContent = 'Set number is too high.'; err.style.display = 'block'; return false; } targets.push(p.setNo - 1); }
+    else {
+      var free = -1;
+      for (var b = 0; b < n; b++) { var sb = rec.sets[b]; if (!sb || (!sb.kg && !sb.reps)) { free = b; break; } }
+      targets.push(free === -1 ? n : free);
+    }
+    var maxT = Math.max.apply(null, targets) + 1;
+    if (maxT > 20) { err.textContent = 'That is more than 20 sets.'; err.style.display = 'block'; return false; }
+    if (maxT > n) { n = maxT; rec.n = n; }
+    while (rec.sets.length < n) rec.sets.push({ kg: '', note: '' });
+    targets.forEach(function(i){
+      if (!rec.sets[i]) rec.sets[i] = { kg: '', note: '' };
+      if (p.kg) rec.sets[i].kg = p.kg;
+      if (p.reps) rec.sets[i].reps = p.reps;
+      if (p.note) rec.sets[i].note = p.note;
+    });
+    exRender(); await exSaveWeights();
+    var bits = [];
+    if (p.kg) bits.push(p.kg === 'BW' ? 'bodyweight' : p.kg + ' kg');
+    if (p.reps) bits.push(p.reps + ' reps');
+    if (p.note) bits.push('"' + p.note + '"');
+    ok.textContent = 'Saved: ' + ex.name + ' \u00b7 ' + (p.all ? 'all sets' : 'set ' + (targets[0] + 1)) + ' \u00b7 ' + bits.join(', ') + '. Check it on the card if it looks wrong.';
+    ok.style.display = 'block';
+    return true;
+  }
+
   function exRenderDayChips(){
     var box = document.getElementById('exDayChips'); if (!box) return;
     box.innerHTML = EX_DAY_ORDER.map(function(d){
@@ -1707,6 +1798,7 @@
     var nDone = isW ? todays.filter(function(e){ return exWLogged(e, selectedDate); }).length : todays.filter(function(e){ return doneToday.indexOf(e.id) !== -1; }).length;
     document.getElementById('exDayHeading').textContent = dayName + ' \u00b7 ' + EX_DAY_SHORT[dow] + ' (' + nDone + ' of ' + todays.length + (isW ? ' logged)' : ' done)');
     document.getElementById('exToday').style.display = isW ? 'none' : 'block';
+    document.getElementById('exSayBox').style.display = isW ? 'block' : 'none';
     document.getElementById('exWeights').style.display = isW ? 'block' : 'none';
     if (isW) exRenderWeights();
     else document.getElementById('exToday').innerHTML = todays.length ? todays.map(function(e){
@@ -1907,6 +1999,10 @@
       }
     });
 
+    var sayIn = document.getElementById('exSayText');
+    async function doSay(){ var v = sayIn.value; if (!v.trim()) return; if (await exLogSet(v)) sayIn.value = ''; }
+    document.getElementById('exSayBtn').addEventListener('click', doSay);
+    sayIn.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); doSay(); } });
     document.getElementById('exQuickBtn').addEventListener('click', function(){
       var txt = document.getElementById('exQuickText').value;
       if (!txt.trim()) return;
